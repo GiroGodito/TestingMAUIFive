@@ -1,0 +1,382 @@
+@page "/student-form"
+@inject IJSRuntime JSRuntime
+
+<style>
+    /* Custom font and background */
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f3f4f6;
+    }
+    /* Custom styles for table headers */
+    .header-cell {
+        background-color: #2563eb;
+        color: white;
+        padding: 8px 12px;
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 2px solid #1e40af;
+    }
+    /* Custom styles for table data rows */
+    .data-row td {
+        padding: 4px 8px;
+        border-bottom: 1px solid #e5e7eb;
+        vertical-align: middle;
+    }
+    /* Consistent styling for general inputs */
+    input[type="text"], input[type="date"], select {
+        border: 1px solid #d1d5db;
+        padding: 8px 12px;
+        border-radius: 6px;
+        transition: border-color 0.2s;
+        background-color: white;
+        font-size: 0.9rem;
+    }
+    input[type="text"]:focus, input[type="date"]:focus, select:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 1px #3b82f6;
+    }
+    .form-label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #4b5563;
+        margin-bottom: 4px;
+        display: block;
+    }
+    /* Style for inputs when disabled */
+    .history-input:disabled {
+        background-color: #f3f4f6;
+        color: #9ca3af; 
+        cursor: not-allowed;
+        border: none;
+    }
+    /* HIDE DATE VALUE WHEN DISABLED - KEY FIX! */
+    .history-date:disabled {
+        color: transparent; 
+    }
+
+    /* Override default styling for inputs within the table */
+    .data-row input[type="date"], .data-row input[type="text"] {
+         border: none;
+         background-color: transparent;
+         padding: 1px;
+    }
+    /* Custom class for error messages */
+    .error-message {
+        display: block;
+        margin-top: 4px;
+    }
+</style>
+<div class="max-w-7xl mx-auto bg-white shadow-2xl rounded-xl p-6 md:p-10 border border-gray-200">
+
+    <form id="medicalForm">
+
+        <header class="text-center mb-10 pb-4 border-b-2 border-blue-500">
+            <h2 class="text-xl md:text-2xl font-bold text-gray-800">DMC College Foundation, Inc.</h2>
+            <p class="text-sm text-gray-600">Fr. Patangan Road, Mibang, Sta. Filomena, Dipolog City 7100 Zamboanga del Norte</p>
+            <h1 class="text-2xl md:text-3xl font-extrabold text-blue-700 mt-4">MEDICAL ASSESSMENT FORM</h1>
+        </header>
+
+        <section class="mb-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+            <div class="col-span-full lg:col-span-2">
+                <label for="name" class="form-label">Name</label>
+                <input type="text" id="name" placeholder="Full Name" class="w-full">
+                <span id="nameError" class="text-red-500 text-xs error-message"></span>
+            </div>
+            <div>
+                <label for="age" class="form-label">Age</label>
+                <input type="text" id="age" placeholder="Age" class="w-full">
+            </div>
+            <div>
+                <label for="birthdate" class="form-label">Birthdate</label>
+                <input type="date" id="birthdate" class="w-full">
+                <span id="birthdateError" class="text-red-500 text-xs error-message"></span>
+            </div>
+            <div class="col-span-full md:col-span-2">
+                <label for="address" class="form-label">Address</label>
+                <input type="text" id="address" placeholder="Residential Address" class="w-full">
+            </div>
+            <div>
+                <label for="gender" class="form-label">Gender</label>
+                <select id="gender" class="w-full">
+                    <option>Male</option>
+                    <option>Female</option>
+                    <option>Other</option>
+                </select>
+            </div>
+            <div>
+                <label for="contact-number" class="form-label">Contact Number</label>
+                <input type="text" id="contact-number" placeholder="Phone Number" class="w-full">
+                <span id="contactError" class="text-red-500 text-xs error-message"></span>
+            </div>
+            <div>
+                <label for="citizenship" class="form-label">Citizenship</label>
+                <input type="text" id="citizenship" placeholder="Citizenship" class="w-full">
+            </div>
+            <div>
+                <label for="religion" class="form-label">Religion</label>
+                <input type="text" id="religion" placeholder="Religion" class="w-full">
+            </div>
+            <div class="col-span-full md:col-span-2">
+                <label for="course" class="form-label">Course / Year Level</label>
+                <input type="text" id="course" placeholder="e.g., BSIT - 3rd Year" class="w-full">
+            </div>
+            <div class="col-span-full md:col-span-2">
+                <label for="emergency-contact" class="form-label">Contact Person in case of emergency</label>
+                <input type="text" id="emergency-contact" placeholder="Emergency Contact Name" class="w-full">
+                <span id="emergencyContactError" class="text-red-500 text-xs error-message"></span>
+            </div>
+            <div class="col-span-full md:col-span-2">
+                <label for="emergency-number" class="form-label">Contact No.</label>
+                <input type="text" id="emergency-number" placeholder="Emergency Contact Number" class="w-full">
+            </div>
+            <div class="col-span-full">
+                <label for="present-illness" class="form-label">History of Present Illness</label>
+                <input type="text" id="present-illness" placeholder="Describe any current illness" class="w-full">
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+
+            <section class="lg:col-span-2">
+                <h3 class="text-xl font-bold text-gray-700 mb-3 border-b border-gray-300 pb-2">I. PAST MEDICAL HISTORY</h3>
+
+                <table class="min-w-full text-xs md:text-sm border border-gray-300 rounded-lg overflow-hidden">
+                    <thead>
+                        <tr>
+                            <th class="header-cell w-2/5">ILLNESS</th>
+                            <th class="header-cell w-1/12 text-center">HAD</th> 
+                            <th class="header-cell w-1/4">DATE</th>
+                            <th class="header-cell w-1/4">REMARKS</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-gray-700">
+                        <tr class="data-row"><td>Asthma</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 history-check"></td><td><input type="date" class="w-full p-1 history-input history-date" disabled value=""></td><td><input type="text" class="w-full p-1 history-input history-remarks" placeholder="-" disabled></td></tr>
+                        <tr class="data-row"><td>Blood Abnormality</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 history-check"></td><td><input type="date" class="w-full p-1 history-input history-date" disabled value=""></td><td><input type="text" class="w-full p-1 history-input history-remarks" placeholder="-" disabled></td></tr>
+                        <tr class="data-row"><td>Cardiac Problem</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 history-check"></td><td><input type="date" class="w-full p-1 history-input history-date" disabled value=""></td><td><input type="text" class="w-full p-1 history-input history-remarks" placeholder="-" disabled></td></tr>
+                        <tr class="data-row"><td>Tuberculosis</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 history-check"></td><td><input type="date" class="w-full p-1 history-input history-date" disabled value=""></td><td><input type="text" class="w-full p-1 history-input history-remarks" placeholder="-" disabled></td></tr>
+                        <tr class="data-row"><td>Diabetes</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 history-check"></td><td><input type="date" class="w-full p-1 history-input history-date" disabled value=""></td><td><input type="text" class="w-full p-1 history-input history-remarks" placeholder="-" disabled></td></tr>
+                        <tr class="data-row"><td>Liver Problem</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 history-check"></td><td><input type="date" class="w-full p-1 history-input history-date" disabled value=""></td><td><input type="text" class="w-full p-1 history-input history-remarks" placeholder="-" disabled></td></tr>
+                        <tr class="data-row"><td>Eating Disorder</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 history-check"></td><td><input type="date" class="w-full p-1 history-input history-date" disabled value=""></td><td><input type="text" class="w-full p-1 history-input history-remarks" placeholder="-" disabled></td></tr>
+                        <tr class="data-row"><td>Epilepsy</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 history-check"></td><td><input type="date" class="w-full p-1 history-input history-date" disabled value=""></td><td><input type="text" class="w-full p-1 history-input history-remarks" placeholder="-" disabled></td></tr>
+                        <tr class="data-row"><td>Eye Problem</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 history-check"></td><td><input type="date" class="w-full p-1 history-input history-date" disabled value=""></td><td><input type="text" class="w-full p-1 history-input history-remarks" placeholder="-" disabled></td></tr>
+                        <tr class="data-row"><td>Hyperacidity</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 history-check"></td><td><input type="date" class="w-full p-1 history-input history-date" disabled value=""></td><td><input type="text" class="w-full p-1 history-input history-remarks" placeholder="-" disabled></td></tr>
+                        <tr class="data-row"><td>Intestinal Worm Infection</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 history-check"></td><td><input type="date" class="w-full p-1 history-input history-date" disabled value=""></td><td><input type="text" class="w-full p-1 history-input history-remarks" placeholder="-" disabled></td></tr>
+                        <tr class="data-row"><td>Kidney Problem</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 history-check"></td><td><input type="date" class="w-full p-1 history-input history-date" disabled value=""></td><td><input type="text" class="w-full p-1 history-input history-remarks" placeholder="-" disabled></td></tr>
+                        <tr class="data-row"><td>Lung Problem</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 history-check"></td><td><input type="date" class="w-full p-1 history-input history-date" disabled value=""></td><td><input type="text" class="w-full p-1 history-input history-remarks" placeholder="-" disabled></td></tr>
+                        <tr class="data-row"><td>Measles</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 history-check"></td><td><input type="date" class="w-full p-1 history-input history-date" disabled value=""></td><td><input type="text" class="w-full p-1 history-input history-remarks" placeholder="-" disabled></td></tr>
+                        <tr class="data-row"><td>Mumps</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 history-check"></td><td><input type="date" class="w-full p-1 history-input history-date" disabled value=""></td><td><input type="text" class="w-full p-1 history-input history-remarks" placeholder="-" disabled></td></tr>
+                        <tr class="data-row"><td>Musculoskeletal Problem</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 history-check"></td><td><input type="date" class="w-full p-1 history-input history-date" disabled value=""></td><td><input type="text" class="w-full p-1 history-input history-remarks" placeholder="-" disabled></td></tr>
+                        <tr class="data-row"><td>Paralysis</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 history-check"></td><td><input type="date" class="w-full p-1 history-input history-date" disabled value=""></td><td><input type="text" class="w-full p-1 history-input history-remarks" placeholder="-" disabled></td></tr>
+                        <tr class="data-row"><td>Pneumonia</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 history-check"></td><td><input type="date" class="w-full p-1 history-input history-date" disabled value=""></td><td><input type="text" class="w-full p-1 history-input history-remarks" placeholder="-" disabled></td></tr>
+                        <tr class="data-row"><td>PTB</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 history-check"></td><td><input type="date" class="w-full p-1 history-input history-date" disabled value=""></td><td><input type="text" class="w-full p-1 history-input history-remarks" placeholder="-" disabled></td></tr>
+                        <tr class="data-row"><td>Skin Problem</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 history-check"></td><td><input type="date" class="w-full p-1 history-input history-date" disabled value=""></td><td><input type="text" class="w-full p-1 history-input history-remarks" placeholder="-" disabled></td></tr>
+                        <tr class="data-row"><td>Thyroid Problem</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 history-check"></td><td><input type="date" class="w-full p-1 history-input history-date" disabled value=""></td><td><input type="text" class="w-full p-1 history-input history-remarks" placeholder="-" disabled></td></tr>
+                        <tr class="data-row"><td>Others (e.g. Hospitalization, Surgery)</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 history-check"></td><td><input type="date" class="w-full p-1 history-input history-date" disabled value=""></td><td><input type="text" class="w-full p-1 history-input history-remarks" placeholder="-" disabled></td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section class="lg:col-span-1">
+                <h3 class="text-xl font-bold text-gray-700 mb-3 border-b border-gray-300 pb-2">II. IMMUNIZATION</h3>
+
+                <table class="min-w-full text-xs md:text-sm border border-gray-300 rounded-lg overflow-hidden mb-8">
+                    <thead>
+                        <tr>
+                            <th class="header-cell w-4/5">VACCINES</th>
+                            <th class="header-cell w-1/5 text-center">RECEIVED</th> 
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-gray-700">
+                        <tr class="data-row"><td>BCG</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"></td></tr>
+                        <tr class="data-row"><td>DPT</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"></td></tr>
+                        <tr class="data-row"><td>OPV</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"></td></tr>
+                        <tr class="data-row"><td>MEASLES/MMR</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"></td></tr>
+                        <tr class="data-row"><td>CHICKENPOX</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"></td></tr>
+                        <tr class="data-row"><td>HEPATITIS A</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"></td></tr>
+                        <tr class="data-row"><td>HEPATITIS B</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"></td></tr>
+                        <tr class="data-row"><td>OTHERS</td><td class="text-center"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"></td></tr>
+                        <tr class="data-row"><td colspan="2">&nbsp;</td></tr>
+                        <tr class="data-row"><td colspan="2">&nbsp;</td></tr>
+                        <tr class="data-row"><td colspan="2">&nbsp;</td></tr>
+                        <tr class="data-row"><td colspan="2">&nbsp;</td></tr>
+                        <tr class="data-row"><td colspan="2">&nbsp;</td></tr>
+                        <tr class="data-row"><td colspan="2">&nbsp;</td></tr>
+                        <tr class="data-row"><td colspan="2">&nbsp;</td></tr>
+                    </tbody>
+                </table>
+                
+            </section>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-gray-300">
+
+            <section>
+                <h3 class="text-xl font-bold text-gray-700 mb-3 border-b border-gray-300 pb-2">FAMILY HISTORY</h3>
+                <div class="grid grid-cols-2 gap-2 text-sm text-gray-700">
+                    <label class="flex items-center space-x-2"><input type="checkbox" class="rounded text-blue-500"><span>Asthma</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" class="rounded text-blue-500"><span>Mental Disorder</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" class="rounded text-blue-500"><span>Bleeding tendency</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" class="rounded text-blue-500"><span>Obesity</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" class="rounded text-blue-500"><span>Cancer</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" class="rounded text-blue-500"><span>Seizure Disorder</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" class="rounded text-blue-500"><span>Diabetes</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" class="rounded text-blue-500"><span>Stroke</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" class="rounded text-blue-500"><span>Heart Problem</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" class="rounded text-blue-500"><span>Thyroid Problem</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" class="rounded text-blue-500"><span>HTN</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" class="rounded text-blue-500"><span>Others:</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" class="rounded text-blue-500"><span>Kidney Problem</span></label>
+                </div>
+            </section>
+
+            <section>
+                <h3 class="text-xl font-bold text-gray-700 mb-3 border-b border-gray-300 pb-2">PERSONAL & SOCIAL HISTORY</h3>
+                <div class="space-y-3 text-sm">
+                    <div class="flex flex-wrap items-center">
+                        <label class="w-1/3 form-label m-0 text-gray-800">Development/Behavioral:</label>
+                        <input type="text" class="w-2/3" placeholder="-">
+                    </div>
+                    <div class="flex flex-wrap items-center">
+                        <label class="w-1/3 form-label m-0 text-gray-800">Home:</label>
+                        <input type="text" class="w-2/3" placeholder="-">
+                    </div>
+                    <div class="flex flex-wrap items-center">
+                        <label class="w-1/3 form-label m-0 text-gray-800">Education:</label>
+                        <input type="text" class="w-2/3" placeholder="-">
+                    </div>
+                    <div class="flex flex-wrap items-center">
+                        <label class="w-1/3 form-label m-0 text-gray-800">Activities/Alcohol:</label>
+                        <input type="text" class="w-2/3" placeholder="-">
+                    </div>
+                    <div class="flex flex-wrap items-center">
+                        <label class="w-1/3 form-label m-0 text-gray-800">Drug/Drug Use:</label>
+                        <input type="text" class="w-2/3" placeholder="-">
+                    </div>
+                    <div class="flex flex-wrap items-center">
+                        <label class="w-1/3 form-label m-0 text-gray-800">Safety:</label>
+                        <input type="text" class="w-2/3" placeholder="-">
+                    </div>
+                    <div class="flex flex-wrap items-center">
+                        <label class="w-1/3 form-label m-0 text-gray-800">Sexuality:</label>
+                        <input type="text" class="w-2/3" placeholder="-">
+                    </div>
+                    <div class="flex flex-wrap items-center">
+                        <label class="w-1/3 form-label m-0 text-gray-800">Fertility:</label>
+                        <input type="text" class="w-2/3" placeholder="-">
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <div class="mt-10 pt-6 border-t border-gray-300 text-center">
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition duration-300">
+                Submit Medical Assessment
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<script>
+    // --- 1. DYNAMIC DISABLING SCRIPT - WRAPPED IN A FUNCTION ---
+    function InitializeHistoryCheckboxes() {
+        const historyCheckboxes = document.querySelectorAll(".history-check");
+
+        historyCheckboxes.forEach(checkbox => {
+            // Initial state set here for the first time
+            const row = checkbox.closest("tr");
+            const dateInput = row.querySelector(".history-date");
+            const remarksInput = row.querySelector(".history-remarks");
+            
+            // This is the Blazor fix: the initial state is set in the C# code 
+            // but we add the event listener here.
+
+            checkbox.addEventListener("change", function() {
+                const isChecked = this.checked;
+                
+                // Toggle disabled state for Date and Remarks
+                dateInput.disabled = !isChecked;
+                remarksInput.disabled = !isChecked;
+                
+                if (!isChecked) {
+                    // Clear the values if the box is unchecked
+                    dateInput.value = '';
+                    remarksInput.value = '';
+                } 
+            });
+        });
+
+        // --- 2. FORM VALIDATION SCRIPT (Included inside for Blazor compatibility) ---
+        const form = document.getElementById("medicalForm");
+        const name = document.getElementById("name");
+        const birthdate = document.getElementById("birthdate");
+        const contact = document.getElementById("contact-number");
+        const emergencyContact = document.getElementById("emergency-contact");
+
+        form.addEventListener("submit", function(event) {
+            event.preventDefault();
+            let isValid = true;
+
+            clearErrors();
+
+            // Validation Checks
+            if (name.value.trim() === "") {
+                showError("nameError", "Name is required.", name);
+                isValid = false;
+            }
+            if (birthdate.value === "") {
+                showError("birthdateError", "Birthdate is required.", birthdate);
+                isValid = false;
+            }
+            if (contact.value.trim() === "") {
+                showError("contactError", "Contact number is required.", contact);
+                isValid = false;
+            }
+            if (emergencyContact.value.trim() === "") {
+                showError("emergencyContactError", "Emergency contact is required.", emergencyContact);
+                isValid = false;
+            }
+
+            if (isValid) {
+                alert("Form submitted successfully!");
+                // form.submit(); 
+            } else {
+                alert("Please fill out all required fields highlighted in red.");
+            }
+        });
+
+        function showError(errorId, message, inputElement) {
+            const errorSpan = document.getElementById(errorId);
+            errorSpan.textContent = message;
+            inputElement.classList.add("border-red-500", "focus:border-red-500", "focus:ring-red-500");
+        }
+
+        function clearErrors() {
+            const errorMessages = document.querySelectorAll(".error-message");
+            errorMessages.forEach(span => span.textContent = "");
+
+            const invalidInputs = document.querySelectorAll(".border-red-500");
+            invalidInputs.forEach(input => {
+                input.classList.remove("border-red-500", "focus:border-red-500", "focus:ring-red-500");
+            });
+        }
+    }
+</script>
+
+
+@code {
+    private bool isInitialized;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !isInitialized)
+        {
+            // This is the critical line!
+            // It calls the JavaScript function only AFTER the Blazor component's HTML is fully rendered.
+            await JSRuntime.InvokeVoidAsync("InitializeHistoryCheckboxes");
+            isInitialized = true;
+        }
+    }
+}
